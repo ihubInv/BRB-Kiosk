@@ -4,3 +4,7 @@ dist/
 *.log
 .DS_Store
 *.sqlite
+server/node_modules/
+dashboard/node_modules/
+dashboard/dist/
+.env

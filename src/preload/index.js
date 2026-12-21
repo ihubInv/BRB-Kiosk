@@ -5,5 +5,9 @@ contextBridge.exposeInMainWorld('kiosk', {
   startSession: (language) => ipcRenderer.invoke('session:start', language),
   logEvent: (payload) => ipcRenderer.invoke('session:event', payload),
   endSession: (payload) => ipcRenderer.invoke('session:end', payload),
-  getStats: () => ipcRenderer.invoke('stats:get')
+  getStats: () => ipcRenderer.invoke('stats:get'),
+  getContent: () => ipcRenderer.invoke('content:get'),
+  contentVersion: () => ipcRenderer.invoke('content:version'),
+  syncStatus: () => ipcRenderer.invoke('sync:status'),
+  syncNow: () => ipcRenderer.invoke('sync:now')
 })

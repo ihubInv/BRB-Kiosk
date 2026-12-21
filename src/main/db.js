@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS sessions (
   ended_at    TEXT,
   language    TEXT NOT NULL,
   completed   INTEGER NOT NULL DEFAULT 0,
-  end_reason  TEXT
+  end_reason  TEXT,
+  synced      INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS events (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,7 +22,8 @@ CREATE TABLE IF NOT EXISTS events (
   ts          TEXT NOT NULL,
   type        TEXT NOT NULL,
   module      TEXT,
-  data        TEXT
+  data        TEXT,
+  synced      INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_id);
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);
@@ -49,6 +51,7 @@ export async function openDb() {
   })
   db = existsSync(dbPath) ? new SQL.Database(readFileSync(dbPath)) : new SQL.Database()
   db.run(SCHEMA)
+  migrate()
   // A session left open by a power cut or crash is closed on the next start.
   db.run(
     "UPDATE sessions SET ended_at = ?, end_reason = 'interrupted' WHERE ended_at IS NULL",
@@ -56,6 +59,16 @@ export async function openDb() {
   )
   persist()
   return dbPath
+}
+
+// Columns added after the first release; older kiosk databases get them here.
+function migrate() {
+  for (const table of ['sessions', 'events']) {
+    const cols = all(`PRAGMA table_info(${table})`).map((c) => c.name)
+    if (!cols.includes('synced')) {
+      db.run(`ALTER TABLE ${table} ADD COLUMN synced INTEGER NOT NULL DEFAULT 0`)
+    }
+  }
 }
 
 // Write to a temp file, then rename, so a power cut mid-write cannot corrupt the store.
@@ -115,6 +128,31 @@ function all(sql, params = []) {
   while (stmt.step()) rows.push(stmt.getAsObject())
   stmt.free()
   return rows
+}
+
+// --- Sync with the central server (store-and-forward) ---
+
+// Rows not yet accepted by the server. A session stays unsynced until it has ended,
+// so its final state is what the server keeps.
+export function getUnsynced({ maxSessions = 500, maxEvents = 2000 } = {}) {
+  const sessions = all(
+    'SELECT id, started_at, ended_at, language, completed, end_reason FROM sessions ' +
+      'WHERE synced = 0 ORDER BY started_at LIMIT ?',
+    [maxSessions]
+  )
+  const events = all(
+    'SELECT id, session_id, ts, type, module, data FROM events WHERE synced = 0 ORDER BY id LIMIT ?',
+    [maxEvents]
+  ).map((e) => ({ ...e, data: e.data ? JSON.parse(e.data) : null }))
+  return { sessions, events }
+}
+
+export function markSynced({ sessionIds = [], eventIds = [] }) {
+  for (const id of sessionIds) {
+    db.run('UPDATE sessions SET synced = 1 WHERE id = ? AND ended_at IS NOT NULL', [id])
+  }
+  for (const id of eventIds) db.run('UPDATE events SET synced = 1 WHERE id = ?', [id])
+  persist()
 }
 
 // Aggregate counts only, for the facilitator view.

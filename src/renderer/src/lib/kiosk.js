@@ -4,7 +4,11 @@ const fallback = {
   startSession: async () => `browser-${Date.now()}`,
   logEvent: async () => true,
   endSession: async () => true,
-  getStats: async () => ({ sessions: {}, modules: [] })
+  getStats: async () => ({ sessions: {}, modules: [] }),
+  getContent: async () => null,
+  contentVersion: async () => 0,
+  syncStatus: async () => ({ configured: false }),
+  syncNow: async () => ({ configured: false })
 }
 
 export const kiosk = window.kiosk ?? fallback

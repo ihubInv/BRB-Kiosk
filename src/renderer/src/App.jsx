@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getModule } from '@/content/modules'
 import { STRINGS } from '@/content/strings'
 import { kiosk } from '@/lib/kiosk'
+import { activePack } from '@/content/pack'
 import { stopVoice } from '@/lib/voice'
 import { useIdle } from '@/lib/useIdle'
 import {
@@ -66,6 +67,19 @@ export default function App() {
       resetToWelcome()
     }
   })
+
+  // New content from the server is switched in only on the Welcome screen, between
+  // children, never in the middle of someone's session.
+  useEffect(() => {
+    if (s.step !== 'welcome') return
+    const check = async () => {
+      const v = await kiosk.contentVersion().catch(() => 0)
+      if (v && v !== activePack.version) window.location.reload()
+    }
+    check()
+    const t = setInterval(check, 60_000)
+    return () => clearInterval(t)
+  }, [s.step])
 
   // The goodbye screen returns to Welcome on its own.
   useEffect(() => {

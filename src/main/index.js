@@ -1,6 +1,8 @@
 import { app, BrowserWindow, ipcMain, session } from 'electron'
 import { join } from 'node:path'
 import { closeDb, endSession, getStats, logEvent, openDb, startSession } from './db'
+import { currentContentVersion, loadContent } from './content'
+import { startSync, syncOnce, syncStatus } from './sync'
 
 // Kiosk mode: always when packaged, or with --kiosk during development.
 const KIOSK = app.isPackaged || process.argv.includes('--kiosk')
@@ -56,6 +58,10 @@ function registerIpc() {
   ipcMain.handle('session:event', (_e, payload) => logEvent(payload || {}))
   ipcMain.handle('session:end', (_e, payload) => endSession(payload || {}))
   ipcMain.handle('stats:get', () => getStats())
+  ipcMain.handle('content:get', () => loadContent())
+  ipcMain.handle('content:version', () => currentContentVersion())
+  ipcMain.handle('sync:status', () => syncStatus())
+  ipcMain.handle('sync:now', () => syncOnce())
 }
 
 app.on('second-instance', () => {
@@ -71,6 +77,8 @@ app.whenReady().then(async () => {
   await openDb()
   registerIpc()
   createWindow()
+  // New content is applied by the UI itself, between children (see App.jsx).
+  startSync()
 })
 
 app.on('window-all-closed', () => {

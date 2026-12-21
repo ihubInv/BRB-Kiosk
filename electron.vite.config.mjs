@@ -8,7 +8,10 @@ export default defineConfig({
   preload: {},
   renderer: {
     resolve: {
-      alias: { '@': resolve('src/renderer/src') }
+      alias: {
+        '@': resolve('src/renderer/src'),
+        '@pack': resolve('content')
+      }
     },
     plugins: [react(), tailwindcss()]
   }
