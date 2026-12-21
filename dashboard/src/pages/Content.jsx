@@ -62,7 +62,7 @@ export default function Content({ user }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="sticky top-[57px] z-10 -mx-6 flex items-center gap-4 border-b px-6 py-3" style={{ background: 'var(--surface-0)', borderColor: 'var(--border)' }}>
+      <div className="sticky top-0 z-10 -mx-8 flex items-center gap-4 border-b px-8 py-3" style={{ background: 'var(--surface-0)', borderColor: 'var(--border)' }}>
         <h1 className="text-2xl font-bold">Content</h1>
         <span className="muted text-sm">
           Draft last saved {when(meta?.updated_at)}
@@ -86,7 +86,7 @@ export default function Content({ user }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1 self-start lg:sticky lg:top-20">
           {sections.map((s) => (
             <button
               key={s.id}
