@@ -8,6 +8,24 @@ The target is Ubuntu 24.04 in a restricted kiosk session.
 
 ## Run it
 
+You need **Node.js 22.12 or newer**. Ubuntu 24.04's apt package is too old, and so is conda's Node.
+
+### First-time setup on Ubuntu 24.04
+
+```bash
+sudo snap install node --classic --channel=24
+export PATH=/snap/bin:$PATH   # add to ~/.bashrc if an older node comes first
+npm install
+npx install-electron          # fetches the Electron binary if npm install didn't
+sudo chown root:root node_modules/electron/dist/chrome-sandbox
+sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+```
+
+A `MESA-LOADER ... dri_gbm.so` warning at startup is harmless. If the window stays blank, run
+`npx electron-vite dev -- --disable-gpu`.
+
+### Commands
+
 ```bash
 npm install
 npm run dev        # development window with hot reload

@@ -36,5 +36,8 @@
     "sql.js": "^1.17.0"
   },
   "productName": "BRB Nutrition Kiosk",
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }
