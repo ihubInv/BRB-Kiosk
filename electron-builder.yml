@@ -1,0 +1,15 @@
+appId: in.ihubiitmandi.brbkiosk
+productName: BRB Nutrition Kiosk
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Education
+  maintainer: IIT Mandi iHub
+  synopsis: Nutrition learning kiosk for young children

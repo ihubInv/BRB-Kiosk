@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Baloo 2', system-ui, sans-serif;
+  --color-cream: #fff7e8;
+  --color-ink: #2b2a4c;
+  --color-leaf: #3fa34d;
+  --color-mango: #ffb627;
+  --color-berry: #e4572e;
+  --color-sky: #29a8e0;
+  --color-plum: #8e5ad8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* Shared touch kiosk: no text selection, no long-press menus, no pinch zoom. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  cursor: default;
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(255 182 39 / 0.7); }
+  100% { box-shadow: 0 0 0 36px rgb(255 182 39 / 0); }
+}
+
+.animate-pop { animation: pop-in 0.45s ease-out both; }
+.animate-float { animation: float 2.6s ease-in-out infinite; }
+.animate-wiggle { animation: wiggle 0.5s ease-in-out 2; }
+.animate-pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+/* Big, forgiving touch targets: the press feedback is the "button feel" for small hands. */
+.tap {
+  transition: transform 0.12s ease;
+}
+.tap:active {
+  transform: scale(0.94);
+}
