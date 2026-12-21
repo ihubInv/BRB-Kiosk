@@ -8,7 +8,8 @@ const fallback = {
   getContent: async () => null,
   contentVersion: async () => 0,
   syncStatus: async () => ({ configured: false }),
-  syncNow: async () => ({ configured: false })
+  syncNow: async () => ({ configured: false }),
+  onContentUpdated: () => () => {}
 }
 
 export const kiosk = window.kiosk ?? fallback

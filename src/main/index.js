@@ -78,7 +78,7 @@ app.whenReady().then(async () => {
   registerIpc()
   createWindow()
   // New content is applied by the UI itself, between children (see App.jsx).
-  startSync()
+  startSync({ onContent: (version) => win?.webContents.send('content:updated', version) })
 })
 
 app.on('window-all-closed', () => {

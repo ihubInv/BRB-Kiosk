@@ -78,7 +78,11 @@ export default function App() {
     }
     check()
     const t = setInterval(check, 60_000)
-    return () => clearInterval(t)
+    const off = kiosk.onContentUpdated(check)
+    return () => {
+      clearInterval(t)
+      off()
+    }
   }, [s.step])
 
   // The goodbye screen returns to Welcome on its own.

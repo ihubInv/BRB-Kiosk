@@ -9,5 +9,10 @@ contextBridge.exposeInMainWorld('kiosk', {
   getContent: () => ipcRenderer.invoke('content:get'),
   contentVersion: () => ipcRenderer.invoke('content:version'),
   syncStatus: () => ipcRenderer.invoke('sync:status'),
-  syncNow: () => ipcRenderer.invoke('sync:now')
+  syncNow: () => ipcRenderer.invoke('sync:now'),
+  onContentUpdated: (cb) => {
+    const listener = (_e, version) => cb(version)
+    ipcRenderer.on('content:updated', listener)
+    return () => ipcRenderer.removeListener('content:updated', listener)
+  }
 })

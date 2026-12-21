@@ -89,14 +89,41 @@ These three modules share one game, `screens/RoundsGame.jsx`. Their content is i
   gives "decision accuracy" and "repeated attempts". `module_complete` stores first-try
   correct out of total.
 
+## Central server and dashboard (plan step 4)
+
+```
+server/      Node.js API (Fastify) + PostgreSQL: kiosk sync, analytics, content packs, users
+dashboard/   React web dashboard: analytics, kiosks, content editor, users
+content/     default-pack.json (built-in content) + validate.mjs (shared by kiosk and server)
+deploy/      Docker Compose stack with HTTPS for a cloud VM in India -> see deploy/README.md
+Dockerfile   builds the server + dashboard image
+```
+
+- **Store and forward:** the kiosk always works offline. When `kiosk-config.json` is present
+  and the network is up, it uploads unsent sessions and events every 5 minutes. Uploads are
+  idempotent, and rows are only marked as sent once the server confirms them.
+- **Content updates:** editors change the text, questions, foods and pictures in the dashboard,
+  then publish a numbered version. Kiosks download it, validate it, and switch to it only on
+  the Welcome screen, between children. A bad pack is never used, and any old version can
+  be restored.
+- **Dashboard:**
+  - **Overview:** sessions, completion, visit length, busy hours, language split and drop-off.
+  - **Learning & behaviour:** per-module completion and first-try accuracy, thali plate
+    diversity, the foods children reach for, and the hardest questions.
+  - **Kiosks:** online status, last sync and content version.
+  - **Users:** the admin, editor and viewer roles.
+  - **Export:** sessions can be downloaded as CSV.
+- **Privacy:** no names, photos or voice. Sessions are random ids. The dashboard shows aggregates only.
+- **Tests:** `cd server && TEST_DATABASE_URL=postgres://... npm test` runs the API end to end.
+
 ## Content is a placeholder
 
-All text, missions and emoji art in `src/renderer/src/content/` are placeholders. They're there
+All text, missions and emoji art in `content/default-pack.json` are placeholders. They're there
 until BRB's nutrition experts validate the content and illustrations and audio are produced.
 To change or add content, edit:
 
-- `content/strings.js` for UI text per language
-- `content/modules.js` for modules and missions
+- the dashboard's **Content** page (preferred; it publishes to every kiosk), or
+- `content/default-pack.json` for the content built into the app
 
 Any line can later carry an `audio` file for human voice recordings. Until then the app uses the
 system text-to-speech voice, if the machine has one installed.
@@ -113,4 +140,5 @@ src/renderer/    React UI: App.jsx (flow), screens/, components/, content/, lib/
 
 2. ~~Build My Thali end to end~~ (done; recorded voice prompts still to come).
 3. ~~Know Your Food, Smart Snacking, Quiz/Badges~~ (done). Next: the central server + web dashboard (analytics, content editor, kiosk sync), hosted with a cloud provider in India.
-4. Kiosk packaging: auto-start in a locked Ubuntu session, power-loss recovery, and an optional sync API.
+4. ~~Central server, sync and dashboard~~ (done; see deploy/README.md).
+5. Kiosk lock-down: auto-start in a locked Ubuntu session, block shortcuts and gestures, and recorded voice prompts.
