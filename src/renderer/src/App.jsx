@@ -8,13 +8,12 @@ import {
   Challenge,
   ChooseLanguage,
   Conclude,
-  Feedback,
   Goodbye,
-  Mission,
   ModuleMenu,
   Welcome
 } from '@/screens/screens'
 import ThaliGame from '@/screens/ThaliGame'
+import RoundsGame from '@/screens/RoundsGame'
 
 // After this much inactivity a "still there?" prompt shows; after RESET_MS the session
 // ends and the kiosk returns to Welcome for the next child.
@@ -27,7 +26,6 @@ const FRESH = {
   lang: 'hi',
   sessionId: null,
   moduleId: null,
-  choice: null,
   stars: 0,
   completed: []
 }
@@ -77,7 +75,7 @@ export default function App() {
   }, [s.step, resetToWelcome])
 
   const go = (patch) => setS((prev) => ({ ...prev, ...patch }))
-  const toMenu = () => go({ step: 'menu', moduleId: null, choice: null })
+  const toMenu = () => go({ step: 'menu', moduleId: null })
   const mod = s.moduleId ? getModule(s.moduleId) : null
 
   let screen
@@ -103,17 +101,19 @@ export default function App() {
           completed={s.completed}
           onHome={() => go({ step: 'language' })}
           onPick={(moduleId) => {
-            const step = getModule(moduleId).game === 'thali' ? 'thali' : 'mission'
-            go({ moduleId, step, choice: null })
+            go({ moduleId, step: 'game' })
             log('module_start', { module: moduleId })
           }}
         />
       )
       break
-    case 'thali':
+    case 'game': {
+      const Game = mod.game === 'thali' ? ThaliGame : RoundsGame
       screen = (
-        <ThaliGame
+        <Game
+          key={mod.id}
           lang={s.lang}
+          module={mod}
           onHome={toMenu}
           onLog={(type, data) => log(type, { module: mod.id, data })}
           onFinish={(summary) => {
@@ -127,41 +127,7 @@ export default function App() {
         />
       )
       break
-    case 'mission':
-      screen = (
-        <Mission
-          lang={s.lang}
-          module={mod}
-          onHome={toMenu}
-          onChoose={(option) => {
-            log('answer', { module: mod.id, data: { option: option.id, healthy: !!option.healthy } })
-            go({ choice: option, step: 'feedback' })
-          }}
-        />
-      )
-      break
-    case 'feedback':
-      screen = (
-        <Feedback
-          lang={s.lang}
-          module={mod}
-          choice={s.choice}
-          onHome={toMenu}
-          onRetry={() => {
-            log('retry', { module: mod.id })
-            go({ step: 'mission', choice: null })
-          }}
-          onNext={() => {
-            log('module_complete', { module: mod.id })
-            log('challenge_shown', { module: mod.id })
-            go({
-              step: 'challenge',
-              completed: s.completed.includes(mod.id) ? s.completed : [...s.completed, mod.id]
-            })
-          }}
-        />
-      )
-      break
+    }
     case 'challenge':
       screen = (
         <Challenge
@@ -180,6 +146,7 @@ export default function App() {
         <Conclude
           lang={s.lang}
           stars={s.stars}
+          completed={s.completed}
           onPlayAgain={toMenu}
           onFinish={() => {
             endSession('finished')

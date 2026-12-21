@@ -71,6 +71,24 @@ The child taps a food, or drags it to the plate, and it lands in its group's bow
   not). `module_complete` stores the plate's diversity (groups filled, foods, treats tried,
   same-group tries and removals). That's the "food-group diversity" indicator in the proposal.
 
+## Know Your Food, Smart Snacking, Quiz & Badges (plan step 3)
+
+These three modules share one game, `screens/RoundsGame.jsx`. Their content is in
+`content/modules.js`.
+
+- **Know Your Food:** where food comes from (milk, mango, carrot), then sugar and salt
+  awareness. After the right pick, a "reveal" shows spoons of sugar or salt for each option.
+- **Smart Snacking:** thirst (water), tiffin, a market pick, and an after-school snack.
+- **Quiz & Badges:** 5 questions drawn at random each time from all modules, plus quiz-only
+  ones (colourful plate, washing hands, playing outside).
+- **Every round ends on the right answer.** A mistaken pick fades out with a gentle hint and
+  the child tries again. Solved rounds drop an item into a 🧺 collection tray.
+- **Badges:** each module awards one (Thali Star, Food Explorer, Smart Snacker, Quiz Champ).
+  The end screen shows all four, and the ones earned light up. Stars count first-try answers.
+- **Logging:** every tap is an `answer` event (round, option, correct, attempt number), which
+  gives "decision accuracy" and "repeated attempts". `module_complete` stores first-try
+  correct out of total.
+
 ## Content is a placeholder
 
 All text, missions and emoji art in `src/renderer/src/content/` are placeholders. They're there
@@ -94,5 +112,5 @@ src/renderer/    React UI: App.jsx (flow), screens/, components/, content/, lib/
 ## Next steps
 
 2. ~~Build My Thali end to end~~ (done; recorded voice prompts still to come).
-3. Know Your Food, Smart Snacking, Quiz/Badges, and a PIN-protected facilitator view.
+3. ~~Know Your Food, Smart Snacking, Quiz/Badges~~ (done). Next: the central server + web dashboard (analytics, content editor, kiosk sync), hosted with a cloud provider in India.
 4. Kiosk packaging: auto-start in a locked Ubuntu session, power-loss recovery, and an optional sync API.

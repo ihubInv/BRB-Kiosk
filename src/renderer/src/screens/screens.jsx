@@ -81,63 +81,13 @@ export function ModuleMenu({ lang, stars, completed, onPick, onHome }) {
   )
 }
 
-// 4. Let's find out: decide by touch, at the child's own pace.
-export function Mission({ lang, module, onChoose, onHome }) {
-  const { mission } = module
-  const prompt = mission.prompt[lang]
-  useSpeakOnEnter(prompt, lang)
-  return (
-    <Screen onHome={onHome} speakText={prompt} lang={lang}>
-      <div className="text-5xl font-bold text-leaf">{STRINGS[lang].findOut}</div>
-      <Title>{prompt}</Title>
-      <div className="flex gap-12">
-        {mission.options.map((o, i) => (
-          <button
-            key={o.id}
-            type="button"
-            onClick={() => onChoose(o)}
-            style={{ animationDelay: `${i * 120}ms` }}
-            className="tap animate-pop flex h-96 w-80 flex-col items-center justify-center gap-4 rounded-[3rem] bg-white shadow-xl"
-          >
-            <span className="text-[10rem] leading-none">{o.emoji}</span>
-            <span className="text-5xl font-bold">{o.label[lang]}</span>
-          </button>
-        ))}
-      </div>
-    </Screen>
-  )
-}
-
-// 5. Feedback: gentle and encouraging. A less healthy pick gets a hint and another go.
-export function Feedback({ lang, module, choice, onNext, onRetry, onHome }) {
-  const t = STRINGS[lang]
-  const good = Boolean(choice.healthy)
-  const line = good ? module.mission.praise[lang] : module.mission.hint[lang]
-  const spoken = `${good ? t.great : t.tryAgain} ${line}`
-  useSpeakOnEnter(spoken, lang)
-  return (
-    <Screen onHome={onHome} speakText={spoken} lang={lang}>
-      <div className={`text-[12rem] leading-none ${good ? 'animate-float' : 'animate-wiggle'}`}>
-        {choice.emoji}
-        {good ? '😄' : '🤔'}
-      </div>
-      <Title>{good ? t.great : t.tryAgain}</Title>
-      <p className="max-w-6xl text-center text-5xl leading-snug">{line}</p>
-      {good ? (
-        <BigButton onClick={onNext}>{t.next} ➜</BigButton>
-      ) : (
-        <BigButton onClick={onRetry} className="bg-mango text-ink">
-          🔁 {t.tryAgainBtn}
-        </BigButton>
-      )}
-    </Screen>
-  )
-}
+// Steps 4 and 5 (Let's find out, Feedback) live inside each game:
+// ThaliGame.jsx and RoundsGame.jsx.
 
 // 6. Real-world challenge: one small action to try offline.
 export function Challenge({ lang, module, onAccept, onHome }) {
   const t = STRINGS[lang]
-  const text = module.mission.challenge[lang]
+  const text = module.challenge[lang]
   useSpeakOnEnter(`${t.challengeTitle}. ${text}`, lang)
   return (
     <Screen onHome={onHome} speakText={`${t.challengeTitle}. ${text}`} lang={lang}>
@@ -152,14 +102,31 @@ export function Challenge({ lang, module, onAccept, onHome }) {
 }
 
 // 7. Conclude: reward, then play another mission or finish.
-export function Conclude({ lang, stars, onPlayAgain, onFinish }) {
+export function Conclude({ lang, stars, completed, onPlayAgain, onFinish }) {
   const t = STRINGS[lang]
   useSpeakOnEnter(t.youEarned, lang)
+  const badges = MODULES.filter((m) => completed.includes(m.id))
   return (
     <Screen speakText={t.youEarned} lang={lang}>
-      <div className="animate-pop text-[14rem] leading-none">🌟</div>
+      <div className="animate-pop text-[11rem] leading-none">🌟</div>
       <Title>{t.youEarned}</Title>
       <div className="text-7xl">{'⭐'.repeat(stars)}</div>
+      <div className="flex flex-col items-center gap-4">
+        <div className="text-4xl font-bold opacity-70">{t.myBadges}</div>
+        <div className="flex gap-8">
+          {MODULES.map((m) => {
+            const got = badges.includes(m)
+            return (
+              <div key={m.id} className="flex w-48 flex-col items-center gap-2" style={{ opacity: got ? 1 : 0.3 }}>
+                <div className={`grid h-32 w-32 place-items-center rounded-full text-7xl shadow-lg ${got ? 'bg-mango' : 'bg-white grayscale'}`}>
+                  {m.badge.emoji}
+                </div>
+                <div className="text-center text-3xl leading-tight font-bold">{m.badge.name[lang]}</div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
       <div className="flex gap-12">
         <BigButton onClick={onPlayAgain}>🔁 {t.playAgain}</BigButton>
         <BigButton onClick={onFinish} className="bg-sky text-white">
