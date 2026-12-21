@@ -14,6 +14,7 @@ import {
   ModuleMenu,
   Welcome
 } from '@/screens/screens'
+import ThaliGame from '@/screens/ThaliGame'
 
 // After this much inactivity a "still there?" prompt shows; after RESET_MS the session
 // ends and the kiosk returns to Welcome for the next child.
@@ -102,8 +103,26 @@ export default function App() {
           completed={s.completed}
           onHome={() => go({ step: 'language' })}
           onPick={(moduleId) => {
-            go({ moduleId, step: 'mission', choice: null })
+            const step = getModule(moduleId).game === 'thali' ? 'thali' : 'mission'
+            go({ moduleId, step, choice: null })
             log('module_start', { module: moduleId })
+          }}
+        />
+      )
+      break
+    case 'thali':
+      screen = (
+        <ThaliGame
+          lang={s.lang}
+          onHome={toMenu}
+          onLog={(type, data) => log(type, { module: mod.id, data })}
+          onFinish={(summary) => {
+            log('module_complete', { module: mod.id, data: summary })
+            log('challenge_shown', { module: mod.id })
+            go({
+              step: 'challenge',
+              completed: s.completed.includes(mod.id) ? s.completed : [...s.completed, mod.id]
+            })
           }}
         />
       )

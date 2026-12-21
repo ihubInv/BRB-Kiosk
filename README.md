@@ -54,6 +54,23 @@ The packaged app always starts in full-screen kiosk mode.
 - **Kiosk hardening.** The app runs single-instance. It blocks navigation, new windows, zoom and
   all permission prompts, and it reloads itself if the page crashes or stops responding.
 
+## Build My Thali (plan step 2)
+
+This is the first full game (`screens/ThaliGame.jsx`, content in `content/thali.js`).
+The thali has five bowls, one for each food group: grain, dal, vegetable, fruit and milk food.
+The child taps a food, or drags it to the plate, and it lands in its group's bowl.
+
+- **Sometimes foods** (chips, sweets, cold drink, biscuits) wiggle back to the tray. A gentle
+  hint plays, and the bowls still to fill and their foods glow, to suggest a healthier swap.
+- **A second food from a filled group** is sent back with the line "you already have a grain,
+  try a different food".
+- **Tapping a filled bowl** takes the food off, so the child can change their mind.
+- **"My thali is ready"** appears once three bowls are filled. Filling all five gives a bigger
+  celebration.
+- **Logging:** each placement is stored as an `answer` event (food, group, accepted or why
+  not). `module_complete` stores the plate's diversity (groups filled, foods, treats tried,
+  same-group tries and removals). That's the "food-group diversity" indicator in the proposal.
+
 ## Content is a placeholder
 
 All text, missions and emoji art in `src/renderer/src/content/` are placeholders. They're there
@@ -76,6 +93,6 @@ src/renderer/    React UI: App.jsx (flow), screens/, components/, content/, lib/
 
 ## Next steps
 
-2. Build My Thali end to end, with drag-to-plate, food groups and recorded voice prompts.
+2. ~~Build My Thali end to end~~ (done; recorded voice prompts still to come).
 3. Know Your Food, Smart Snacking, Quiz/Badges, and a PIN-protected facilitator view.
 4. Kiosk packaging: auto-start in a locked Ubuntu session, power-loss recovery, and an optional sync API.

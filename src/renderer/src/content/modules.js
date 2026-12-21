@@ -13,6 +13,7 @@
 export const MODULES = [
   {
     id: 'thali',
+    game: 'thali', // full drag-to-plate game in screens/ThaliGame.jsx
     emoji: '🍛',
     color: 'bg-mango',
     title: { en: 'Build My Thali', hi: 'मेरी थाली बनाओ' },
